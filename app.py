@@ -15,6 +15,8 @@ from components.dashboard import Dashboard
 from components.charts import ChartRenderer
 from components.tables import TableRenderer
 from components.auth_ui import AuthUI
+from components.vanity_search import VanitySearchUI
+from components.cloud_search import CloudSearchUI
 from utils.helpers import format_number, format_hash_rate, get_time_ago
 
 # Page configuration
@@ -183,7 +185,7 @@ def display_dashboard(api_client, data_processor, realtime_service, dashboard, c
         dashboard.display_overview_metrics(processed_stats)
         
         # Main content in tabs
-        tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(["📊 Pool Overview", "👥 All Workers", "🔧 My Workers", "🎯 Puzzles", "📈 Analytics", "🏆 Leaderboard"])
+        tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs(["📊 Pool Overview", "👥 All Workers", "🔧 My Workers", "🎯 Puzzles", "📈 Analytics", "🏆 Leaderboard", "🔍 Vanity Search", "☁️ Cloud Search"])
         
         with tab1:
             display_pool_overview(chart_renderer, processed_stats, range_history)
@@ -202,6 +204,14 @@ def display_dashboard(api_client, data_processor, realtime_service, dashboard, c
         
         with tab6:
             display_leaderboard(table_renderer, leaderboard_data)
+        
+        with tab7:
+            vanity_search_ui = VanitySearchUI()
+            vanity_search_ui.render()
+        
+        with tab8:
+            cloud_search_ui = CloudSearchUI()
+            cloud_search_ui.render()
         
         # Last updated timestamp
         st.markdown(f"<div style='text-align: center; color: #9CA3AF; font-size: 0.8em; margin-top: 2rem;'>Last updated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</div>", unsafe_allow_html=True)

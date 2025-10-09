@@ -7,6 +7,7 @@ import asyncio
 import os
 from datetime import datetime, timedelta
 import jwt
+from jose import JWTError
 import hashlib
 from passlib.context import CryptContext
 
@@ -92,7 +93,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
         return payload
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Token expired")
-    except jwt.JWTError:
+    except JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
 # Authentication endpoints
@@ -123,7 +124,7 @@ async def login(user: UserLogin):
     
     success, user_data = auth_service.login_user(user.username, user.password)
     
-    if success:
+    if success and user_data:
         token = create_access_token({"sub": user_data['username'], "user_id": user_data['id']})
         return {
             "success": True,
@@ -309,6 +310,114 @@ async def get_leaderboard(limit: int = 50):
         "leaderboard": leaderboard
     }
 
+# Cloud search endpoints
+@app.post("/api/cloud/deploy-worker")
+async def deploy_cloud_worker(gpu_type: str, region: str, user=Depends(verify_token)):
+    """Deploy a new cloud GPU worker"""
+    from backend.cloud_coordinator import CloudCoordinator
+    cloud = CloudCoordinator()
+    
+    worker_id = await cloud.deploy_worker(gpu_type, region, user['user_id'])
+    
+    return {
+        "success": True,
+        "worker_id": worker_id,
+        "status": "deployed"
+    }
+
+@app.get("/api/cloud/workers")
+async def get_cloud_workers(user=Depends(verify_token)):
+    """Get all cloud workers for user"""
+    from backend.cloud_coordinator import CloudCoordinator
+    cloud = CloudCoordinator()
+    
+    workers = await cloud.get_all_workers(user['user_id'])
+    
+    return {
+        "success": True,
+        "workers": workers
+    }
+
+@app.post("/api/cloud/search")
+async def cloud_vanity_search(
+    prefix: str,
+    worker_ids: List[str],
+    case_sensitive: bool = False,
+    user=Depends(verify_token)
+):
+    """Start cloud-distributed vanity search"""
+    from backend.cloud_coordinator import CloudCoordinator
+    cloud = CloudCoordinator()
+    
+    search_id = f"cloud_search_{int(datetime.now().timestamp())}"
+    
+    task = await cloud.assign_search_task(search_id, prefix, worker_ids, case_sensitive)
+    
+    return {
+        "success": True,
+        "search_id": search_id,
+        "task": task
+    }
+
+@app.get("/api/cloud/search/{search_id}")
+async def get_cloud_search_status(search_id: str, user=Depends(verify_token)):
+    """Get cloud search status"""
+    from backend.cloud_coordinator import CloudCoordinator
+    cloud = CloudCoordinator()
+    
+    status = await cloud.get_search_status(search_id)
+    
+    return {
+        "success": True,
+        "search": status
+    }
+
+# WebSocket for vanity search real-time updates
+@app.websocket("/ws/vanity/{search_id}/{token}")
+async def websocket_vanity_updates(websocket: WebSocket, search_id: str, token: str):
+    """WebSocket for real-time vanity search updates"""
+    try:
+        # Verify token
+        try:
+            payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+            user_id = payload.get('user_id')
+            
+            if not user_id:
+                await websocket.close(code=1008, reason="Invalid token")
+                return
+        except JWTError:
+            await websocket.close(code=1008, reason="Invalid token")
+            return
+        
+        await manager.connect(websocket)
+        
+        from backend.cloud_coordinator import CloudCoordinator
+        cloud = CloudCoordinator()
+        
+        try:
+            while True:
+                # Get search status
+                status = await cloud.get_search_status(search_id)
+                
+                if status:
+                    await websocket.send_json({
+                        "type": "vanity_update",
+                        "search_id": search_id,
+                        "status": status['status'],
+                        "addresses_checked": status['total_addresses_checked'],
+                        "results": status['results'],
+                        "timestamp": datetime.now().isoformat()
+                    })
+                    
+                    if status['status'] in ['completed', 'stopped']:
+                        break
+                
+                await asyncio.sleep(1)
+        except WebSocketDisconnect:
+            manager.disconnect(websocket)
+    except Exception as e:
+        await websocket.close(code=1011, reason=f"Server error: {str(e)}")
+
 # WebSocket endpoint for real-time updates
 @app.websocket("/ws/updates/{token}")
 async def websocket_updates(websocket: WebSocket, token: str):
@@ -326,7 +435,7 @@ async def websocket_updates(websocket: WebSocket, token: str):
         except jwt.ExpiredSignatureError:
             await websocket.close(code=1008, reason="Token expired")
             return
-        except jwt.JWTError:
+        except JWTError:
             await websocket.close(code=1008, reason="Invalid token")
             return
         
