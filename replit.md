@@ -6,7 +6,7 @@ Bitbill is a comprehensive Bitcoin puzzle solving platform that coordinates dist
 
 The platform operates as a pool coordinator, distributing search ranges to workers, verifying proof-of-work, and tracking progress across multiple Bitcoin puzzles. Users can deploy workers with NVIDIA or AMD GPUs, monitor performance through a web dashboard, and control operations via **native mobile applications (Android APK & iOS)**.
 
-**Latest Update (Oct 2025):** Added complete FastAPI backend with JWT authentication, WebSocket support, worker management API, and mobile app starter code for Android (Kotlin), iOS (Swift), and React Native.
+**Latest Update (Oct 2025):** Added complete FastAPI backend with JWT authentication, WebSocket support, worker management API, mobile app starter code for Android (Kotlin), iOS (Swift), and React Native. New Vanity Search and Cloud Search dashboards with real-time progress tracking and distributed GPU worker coordination.
 
 ## User Preferences
 
@@ -136,6 +136,15 @@ Preferred communication style: Simple, everyday language.
 - Puzzle number integration for targeted searches
 
 ## Recent Changes (October 2025)
+
+### Real-Time Vanity Search & Cloud GPU Features
+- Added Vanity Search tab with live progress tracking and search history
+- Implemented Cloud Search tab for distributed GPU worker management
+- WebSocket endpoint for real-time vanity search updates
+- Cloud worker deployment with cost tracking and performance monitoring
+- Support for NVIDIA RTX 4090, 3090, A100, H100 GPUs
+- Multi-region cloud deployment (US-East, US-West, EU-Central, Asia-Pacific)
+- Integrated vanity search with puzzle solving capabilities
 
 ### Backend API Implementation
 - Created complete FastAPI REST API with 15+ endpoints

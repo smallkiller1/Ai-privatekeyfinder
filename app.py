@@ -92,7 +92,7 @@ def main():
     # Header
     st.markdown("""
     <div class="main-header">
-        <h1>₿ BitCrack Randomiser Pool Dashboard</h1>
+        <h1>₿ Bitbill Pool Dashboard</h1>
         <p>Real-time monitoring of Bitcoin puzzle solving pool statistics</p>
     </div>
     """, unsafe_allow_html=True)

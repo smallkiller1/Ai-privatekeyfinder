@@ -150,8 +150,8 @@ class ChartRenderer:
         )
         
         # Set y-axes titles
-        fig.update_yaxis(title_text="Ranges Scanned", secondary_y=False, color='white', gridcolor='#374151')
-        fig.update_yaxis(title_text="Hash Rate", secondary_y=True, color='white')
+        fig.update_yaxes(title_text="Ranges Scanned", secondary_y=False, color='white', gridcolor='#374151')
+        fig.update_yaxes(title_text="Hash Rate", secondary_y=True, color='white')
         
         st.plotly_chart(fig, use_container_width=True)
     
@@ -269,7 +269,7 @@ class ChartRenderer:
         
         # Group by puzzle number if available
         if 'puzzle_number' in df.columns:
-            puzzle_distribution = df.groupby('puzzle_number').size().reset_index(name='count')
+            puzzle_distribution = df.groupby('puzzle_number').size().to_frame(name='count').reset_index()
             
             fig = go.Figure(data=[
                 go.Pie(
@@ -360,7 +360,7 @@ class ChartRenderer:
             return
         
         # Count by location
-        location_counts = df['location'].value_counts().reset_index()
+        location_counts = df['location'].value_counts().reset_index(name='count')
         location_counts.columns = ['location', 'count']
         
         # Filter out unknown locations

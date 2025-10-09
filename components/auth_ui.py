@@ -44,6 +44,10 @@ class AuthUI:
             submit = st.form_submit_button("Login", type="primary")
             
             if submit:
+                # Strip whitespace from inputs
+                username = username.strip() if username else ""
+                password = password.strip() if password else ""
+                
                 if not username or not password:
                     st.error("Please fill in all fields")
                 else:
