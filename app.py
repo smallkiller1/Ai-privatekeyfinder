@@ -8,9 +8,13 @@ import os
 # Import custom modules
 from services.api_client import BTCPuzzleAPI
 from services.data_processor import DataProcessor
+from services.realtime_service import RealtimeService
+from services.notification_service import NotificationService
+from services.analytics_service import AnalyticsService
 from components.dashboard import Dashboard
 from components.charts import ChartRenderer
 from components.tables import TableRenderer
+from components.auth_ui import AuthUI
 from utils.helpers import format_number, format_hash_rate, get_time_ago
 
 # Page configuration
@@ -65,9 +69,20 @@ st.markdown("""
 def main():
     """Main application function"""
     
+    # Initialize authentication
+    auth_ui = AuthUI()
+    
+    # Check if user is authenticated
+    if not auth_ui.is_authenticated():
+        auth_ui.show_login_page()
+        return
+    
     # Initialize API client and data processor
     api_client = BTCPuzzleAPI()
     data_processor = DataProcessor()
+    realtime_service = RealtimeService()
+    notification_service = NotificationService()
+    analytics_service = AnalyticsService()
     dashboard = Dashboard()
     chart_renderer = ChartRenderer()
     table_renderer = TableRenderer()
@@ -82,7 +97,15 @@ def main():
     
     # Sidebar for settings and filters
     with st.sidebar:
+        # Show user info and logout
+        auth_ui.show_user_sidebar()
         st.header("🔧 Settings")
+        
+        # Real-time updates toggle
+        realtime_enabled = st.toggle("Live Updates", value=realtime_service.is_enabled(), 
+                                     help="Enable real-time worker status updates")
+        if realtime_enabled != realtime_service.is_enabled():
+            realtime_service.toggle_realtime()
         
         # Auto-refresh toggle
         auto_refresh = st.toggle("Auto Refresh", value=True, help="Automatically refresh data every 30 seconds")
@@ -123,16 +146,19 @@ def main():
         
         while True:
             with placeholder.container():
-                display_dashboard(api_client, data_processor, dashboard, chart_renderer, table_renderer, selected_puzzles, time_range, min_workers)
+                display_dashboard(api_client, data_processor, realtime_service, dashboard, chart_renderer, table_renderer, selected_puzzles, time_range, min_workers)
             
             time.sleep(refresh_interval)
     else:
-        display_dashboard(api_client, data_processor, dashboard, chart_renderer, table_renderer, selected_puzzles, time_range, min_workers)
+        display_dashboard(api_client, data_processor, realtime_service, dashboard, chart_renderer, table_renderer, selected_puzzles, time_range, min_workers)
 
-def display_dashboard(api_client, data_processor, dashboard, chart_renderer, table_renderer, selected_puzzles, time_range, min_workers):
+def display_dashboard(api_client, data_processor, realtime_service, dashboard, chart_renderer, table_renderer, selected_puzzles, time_range, min_workers):
     """Display the main dashboard content"""
     
     try:
+        # Show real-time indicator
+        realtime_service.show_realtime_indicator()
+        
         # Fetch real-time data
         with st.spinner("Loading pool statistics..."):
             pool_stats = api_client.get_pool_statistics()
@@ -140,6 +166,13 @@ def display_dashboard(api_client, data_processor, dashboard, chart_renderer, tab
             puzzle_info = api_client.get_puzzle_information()
             range_history = api_client.get_range_history(time_range)
             leaderboard_data = api_client.get_leaderboard()
+        
+        # Apply real-time updates if enabled
+        if realtime_service.is_enabled():
+            worker_data = realtime_service.simulate_worker_status_change(worker_data)
+            
+            # Simulate new range discovery
+            new_discovery = realtime_service.simulate_new_range_found(probability=0.005)
         
         # Process the data
         processed_stats = data_processor.process_pool_stats(pool_stats)
@@ -150,7 +183,7 @@ def display_dashboard(api_client, data_processor, dashboard, chart_renderer, tab
         dashboard.display_overview_metrics(processed_stats)
         
         # Main content in tabs
-        tab1, tab2, tab3, tab4, tab5 = st.tabs(["📊 Pool Overview", "👥 Workers", "🎯 Puzzles", "📈 Analytics", "🏆 Leaderboard"])
+        tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(["📊 Pool Overview", "👥 All Workers", "🔧 My Workers", "🎯 Puzzles", "📈 Analytics", "🏆 Leaderboard"])
         
         with tab1:
             display_pool_overview(chart_renderer, processed_stats, range_history)
@@ -159,12 +192,15 @@ def display_dashboard(api_client, data_processor, dashboard, chart_renderer, tab
             display_worker_monitoring(table_renderer, chart_renderer, processed_workers)
         
         with tab3:
-            display_puzzle_information(dashboard, processed_puzzles)
+            display_my_workers(worker_data)
         
         with tab4:
-            display_analytics(chart_renderer, data_processor, range_history, worker_data)
+            display_puzzle_information(dashboard, processed_puzzles)
         
         with tab5:
+            display_analytics(chart_renderer, data_processor, realtime_service, range_history, worker_data)
+        
+        with tab6:
             display_leaderboard(table_renderer, leaderboard_data)
         
         # Last updated timestamp
@@ -241,7 +277,7 @@ def display_puzzle_information(dashboard, puzzles):
         with cols[i % 3]:
             dashboard.display_puzzle_card(puzzle)
 
-def display_analytics(chart_renderer, data_processor, history, workers):
+def display_analytics(chart_renderer, data_processor, realtime_service, history, workers):
     """Display analytics section"""
     
     col1, col2 = st.columns(2)
@@ -259,6 +295,49 @@ def display_analytics(chart_renderer, data_processor, history, workers):
         
         st.subheader("🔄 Pool Efficiency")
         chart_renderer.render_efficiency_metrics(history)
+    
+    # Real-time event feed
+    st.markdown("---")
+    realtime_service.show_event_feed(limit=15)
+
+def display_my_workers(all_workers):
+    """Display user's personal worker management section"""
+    
+    from components.auth_ui import AuthUI
+    auth_ui = AuthUI()
+    
+    # Show worker management interface
+    auth_ui.show_worker_management(all_workers)
+    
+    # Get and display user's worker statistics
+    user_workers = auth_ui.get_user_worker_stats(all_workers)
+    
+    if user_workers:
+        st.markdown("---")
+        st.subheader("📊 My Workers Performance")
+        
+        # Display user worker stats
+        total_hash_rate = sum(w.get('hash_rate', 0) for w in user_workers)
+        total_ranges = sum(w.get('ranges_completed', 0) for w in user_workers)
+        active_count = len([w for w in user_workers if w.get('status') == 'active'])
+        
+        col1, col2, col3 = st.columns(3)
+        
+        with col1:
+            st.metric("Active Workers", active_count)
+        
+        with col2:
+            st.metric("Total Hash Rate", format_hash_rate(total_hash_rate))
+        
+        with col3:
+            st.metric("Total Ranges Completed", format_number(total_ranges))
+        
+        # Worker details table
+        st.subheader("Worker Details")
+        
+        from components.tables import TableRenderer
+        table_renderer = TableRenderer()
+        table_renderer.render_worker_table(user_workers)
 
 def display_leaderboard(table_renderer, leaderboard):
     """Display leaderboard section"""
