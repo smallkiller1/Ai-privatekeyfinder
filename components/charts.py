@@ -88,7 +88,7 @@ class ChartRenderer:
             df['timestamp'] = pd.to_datetime(df['timestamp'])
         
         # Group by hour for aggregation
-        df['hour'] = df['timestamp'].dt.floor('H')
+        df['hour'] = df['timestamp'].dt.floor('h')
         hourly_stats = df.groupby('hour').agg({
             'range_hex': 'count',
             'hash_rate': 'mean'

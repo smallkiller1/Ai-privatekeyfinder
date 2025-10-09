@@ -196,7 +196,7 @@ class DataProcessor:
         
         # Calculate hourly statistics
         if 'timestamp' in history_df.columns:
-            history_df['hour'] = history_df['timestamp'].dt.floor('H')
+            history_df['hour'] = history_df['timestamp'].dt.floor('h')
             hourly_stats = history_df.groupby('hour').agg({
                 'range_hex': 'count',
                 'hash_rate': 'mean',
