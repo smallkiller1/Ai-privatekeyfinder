@@ -2,8 +2,10 @@ import psycopg2
 import hashlib
 import os
 from typing import Optional, Dict
-import streamlit as st
 from datetime import datetime
+import logging
+
+logger = logging.getLogger(__name__)
 
 class AuthService:
     """Authentication service for user management"""
@@ -64,7 +66,7 @@ class AuthService:
             conn.close()
             
         except Exception as e:
-            st.error(f"Database initialization error: {str(e)}")
+            logger.error(f"Database initialization error: {str(e)}")
     
     def _hash_password(self, password: str) -> str:
         """Hash password using SHA-256"""
@@ -148,7 +150,7 @@ class AuthService:
                 return False, None
                 
         except Exception as e:
-            st.error(f"Login error: {str(e)}")
+            logger.error(f"Login error: {str(e)}")
             return False, None
     
     def add_worker_to_user(self, user_id: int, worker_id: str, worker_name: str) -> bool:
@@ -171,7 +173,7 @@ class AuthService:
         except psycopg2.IntegrityError:
             return False  # Worker already added
         except Exception as e:
-            st.error(f"Error adding worker: {str(e)}")
+            logger.error(f"Error adding worker: {str(e)}")
             return False
     
     def get_user_workers(self, user_id: int) -> list:
@@ -200,7 +202,7 @@ class AuthService:
             return workers
             
         except Exception as e:
-            st.error(f"Error fetching workers: {str(e)}")
+            logger.error(f"Error fetching workers: {str(e)}")
             return []
     
     def update_user_stats(self, user_id: int, ranges_completed: int, keys_checked: int, contribution: int):
@@ -224,7 +226,7 @@ class AuthService:
             conn.close()
             
         except Exception as e:
-            st.error(f"Error updating stats: {str(e)}")
+            logger.error(f"Error updating stats: {str(e)}")
     
     def get_user_stats(self, user_id: int) -> Optional[Dict]:
         """Get user statistics"""
@@ -252,7 +254,7 @@ class AuthService:
             return None
             
         except Exception as e:
-            st.error(f"Error fetching stats: {str(e)}")
+            logger.error(f"Error fetching stats: {str(e)}")
             return None
     
     def remove_worker_from_user(self, user_id: int, worker_id: str) -> bool:
@@ -273,5 +275,5 @@ class AuthService:
             return True
             
         except Exception as e:
-            st.error(f"Error removing worker: {str(e)}")
+            logger.error(f"Error removing worker: {str(e)}")
             return False
