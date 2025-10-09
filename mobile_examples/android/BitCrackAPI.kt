@@ -1,4 +1,4 @@
-package com.bitcrack.randomiser.api
+package com.bitbill.api
 
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory

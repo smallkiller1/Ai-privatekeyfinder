@@ -1,4 +1,4 @@
-package com.bitcrack.randomiser
+package com.bitbill
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.bitcrack.randomiser.api.BitCrackRepository
+import com.bitbill.api.BitCrackRepository
 import com.bitcrack.randomiser.api.Worker
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -69,7 +69,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "BitCrack Randomiser",
+            text = "Bitbill",
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary
         )

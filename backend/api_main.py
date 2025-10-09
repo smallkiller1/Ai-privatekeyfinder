@@ -12,7 +12,7 @@ from passlib.context import CryptContext
 
 # Initialize FastAPI
 app = FastAPI(
-    title="BitCrack Randomiser API",
+    title="Bitbill API",
     description="Backend API for Bitcoin puzzle solving with BitCrack and VanitySearch",
     version="2.0.0"
 )

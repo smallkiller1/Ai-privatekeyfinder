@@ -91,7 +91,11 @@ class AuthService:
                 (username, email, password_hash)
             )
             
-            user_id = cur.fetchone()[0]
+            result = cur.fetchone()
+            if not result:
+                raise Exception("Failed to create user")
+            
+            user_id = result[0]
             
             # Initialize user stats
             cur.execute(

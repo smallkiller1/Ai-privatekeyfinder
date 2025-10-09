@@ -1,4 +1,4 @@
-# BitCrack Randomiser Mobile API Documentation
+# Bitbill Mobile API Documentation
 
 ## Overview
 Complete REST API for Android (APK) and iOS mobile applications to control Bitcoin puzzle solving workers.
@@ -459,4 +459,4 @@ export const connectWebSocket = (token) => {
 For mobile app development support:
 - API Documentation: https://docs.btcpuzzle.info/mobile
 - GitHub Issues: https://github.com/bitcrackrandomiser/mobile
-- Telegram: @bitcrackrandomiser
+- Telegram: @bitbill

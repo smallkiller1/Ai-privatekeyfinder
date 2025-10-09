@@ -1,4 +1,4 @@
-# BitCrack Randomiser - Bitcoin Puzzle Solver
+# Bitbill - Bitcoin Puzzle Solver
 
 Complete Bitcoin puzzle solving platform with GPU mining support, pool coordination, and mobile app availability.
 
@@ -70,8 +70,8 @@ Complete Bitcoin puzzle solving platform with GPU mining support, pool coordinat
 
 1. **Clone Repository**
 ```bash
-git clone https://github.com/yourusername/bitcrack-randomiser.git
-cd bitcrack-randomiser
+git clone https://github.com/yourusername/bitbill.git
+cd bitbill
 ```
 
 2. **Install Dependencies**
@@ -236,7 +236,7 @@ This project is licensed under the MIT License - see LICENSE file for details.
 ## 📞 Support
 
 - **Issues**: GitHub Issues
-- **Telegram**: @bitcrackrandomiser
+- **Telegram**: @bitbill
 - **Email**: support@btcpuzzle.info
 
 ## 🙏 Acknowledgments

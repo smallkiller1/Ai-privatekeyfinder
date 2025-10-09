@@ -19,7 +19,7 @@ from utils.helpers import format_number, format_hash_rate, get_time_ago
 
 # Page configuration
 st.set_page_config(
-    page_title="BitCrack Randomiser Pool Dashboard",
+    page_title="Bitbill Pool Dashboard",
     page_icon="₿",
     layout="wide",
     initial_sidebar_state="expanded"

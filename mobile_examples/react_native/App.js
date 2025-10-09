@@ -68,7 +68,7 @@ function LoginScreen({ onLoginSuccess }) {
   
   return (
     <View style={styles.loginContainer}>
-      <Text style={styles.title}>BitCrack Randomiser</Text>
+      <Text style={styles.title}>Bitbill</Text>
       
       <TextInput
         style={styles.input}

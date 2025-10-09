@@ -1,0 +1,212 @@
+# Bitbill - Bitcoin Puzzle Solver
+
+## Overview
+
+Bitbill is a comprehensive Bitcoin puzzle solving platform that coordinates distributed GPU mining for cracking Bitcoin private keys. The system integrates BitCrack (CUDA-accelerated) and VanitySearch tools to perform range-based private key searches across a pool of workers. It provides real-time monitoring, worker management, and **full mobile app support** for remote control of mining operations.
+
+The platform operates as a pool coordinator, distributing search ranges to workers, verifying proof-of-work, and tracking progress across multiple Bitcoin puzzles. Users can deploy workers with NVIDIA or AMD GPUs, monitor performance through a web dashboard, and control operations via **native mobile applications (Android APK & iOS)**.
+
+**Latest Update (Oct 2025):** Added complete FastAPI backend with JWT authentication, WebSocket support, worker management API, and mobile app starter code for Android (Kotlin), iOS (Swift), and React Native.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Streamlit Dashboard (app.py)**
+- Real-time monitoring dashboard built with Streamlit
+- Bitcoin-themed dark mode UI with orange (#F59E0B) accents
+- Component-based architecture with modular UI elements:
+  - Authentication UI (components/auth_ui.py)
+  - Dashboard overview (components/dashboard.py)
+  - Interactive charts (components/charts.py)
+  - Data tables (components/tables.py)
+- Session state management for user authentication and worker tracking
+- WebSocket-style real-time updates using Streamlit's auto-refresh
+
+**Mobile Support**
+- React Native example implementation provided
+- REST API endpoints for Android (Kotlin/Jetpack Compose) and iOS (Swift/SwiftUI)
+- Mobile features include worker control, live monitoring, and push notifications
+
+### Backend Architecture
+
+**FastAPI REST API (backend/api_main.py)**
+- Asynchronous Python web framework for high-performance API
+- JWT-based authentication with bcrypt password hashing
+- CORS middleware configured for mobile app access
+- WebSocket support via ConnectionManager for real-time updates
+- RESTful endpoints for worker management, pool coordination, and vanity search
+
+**Worker Management System (backend/worker_manager.py)**
+- Manages BitCrack and VanitySearch process lifecycle
+- Subprocess management for GPU workers
+- Worker state tracking: created, running, paused, stopped, completed
+- Custom range assignment or pool-based range distribution
+- GPU device selection and configuration
+
+**Pool Coordination (backend/pool_manager.py)**
+- Range request and assignment system
+- Proof-of-work verification using proof addresses
+- Deduplication to prevent overlapping work
+- Puzzle-specific target address management
+- Range tracking and completion monitoring
+
+**Vanity Search Management (backend/vanity_manager.py)**
+- VanitySearch process coordination
+- Prefix-based address generation
+- Case-sensitive/insensitive search options
+- Integration with Bitcoin puzzle solving
+
+### Data Layer
+
+**PostgreSQL Database**
+- User authentication and account management
+- Worker registration and ownership tracking
+- Range assignment history
+- Performance metrics and analytics
+- Schema managed through psycopg2 with manual table creation
+
+**Key Tables:**
+- `users` - User accounts with hashed passwords
+- `user_workers` - Links users to their workers
+- Additional tables for ranges, submissions, and analytics (implied)
+
+### Service Layer Architecture
+
+**API Client Service (services/api_client.py)**
+- Integration with btcpuzzle.info API
+- Fallback simulation for demo/offline mode
+- Session management and authentication headers
+- Simulated data generation for testing
+
+**Data Processing (services/data_processor.py)**
+- Transforms raw API responses for dashboard consumption
+- Calculates derived metrics (completion percentage, scanning rate)
+- Caching mechanism with 5-minute timeout
+
+**Real-time Updates (services/realtime_service.py)**
+- Simulates WebSocket-like behavior in Streamlit
+- Worker status change simulation
+- Event tracking and broadcasting
+
+**Notifications (services/notification_service.py)**
+- Alert generation for worker events (offline, online, range completed)
+- Priority-based notification system (info, warning, error, success)
+- Configurable notification preferences
+
+**Analytics (services/analytics_service.py)**
+- Worker performance tracking over time
+- Historical data retention (last 100 snapshots per worker)
+- Performance predictions and trend analysis
+
+### Security Architecture
+
+**Authentication Flow:**
+1. User registration with **bcrypt password hashing** (passlib CryptContext)
+2. JWT token generation on login with HS256 algorithm
+3. Bearer token authentication for API requests
+4. HTTPBearer security scheme in FastAPI
+5. **WebSocket JWT verification** before connection acceptance
+
+**Security Considerations:**
+- Password hashing via passlib with bcrypt (NOT SHA-256)
+- Password verification using bcrypt.verify()
+- JWT secret key configurable via SESSION_SECRET environment variable
+- WebSocket connections require valid JWT token
+- CORS configured for production deployment
+- SQL injection protection through parameterized queries
+- All authentication endpoints use secure bcrypt hashing
+
+### GPU Worker Architecture
+
+**BitCrack Integration:**
+- CUDA-accelerated private key search
+- Configurable via BITCRACK_PATH environment variable
+- GPU device selection support
+- Range-based scanning with start/end parameters
+
+**VanitySearch Integration:**
+- OpenCL/CUDA vanity address generation
+- Configurable via VANITYSEARCH_PATH environment variable
+- Prefix matching with case sensitivity options
+- Puzzle number integration for targeted searches
+
+## Recent Changes (October 2025)
+
+### Backend API Implementation
+- Created complete FastAPI REST API with 15+ endpoints
+- Worker management (create, control, status, list)
+- VanitySearch integration API
+- Pool coordination with range request/submit
+- JWT authentication with bcrypt password hashing
+- WebSocket real-time updates with JWT verification
+- Mobile-first API design
+
+### Mobile App Support
+- **Android**: Complete Kotlin/Jetpack Compose implementation with Retrofit
+- **iOS**: Complete Swift/SwiftUI implementation with async/await
+- **React Native**: Cross-platform implementation with WebSocket
+- Mobile app starter code in `mobile_examples/` directory
+- API documentation in `MOBILE_APP_API.md`
+
+### Security Enhancements
+- Migrated from SHA-256 to bcrypt for password hashing
+- Added JWT validation for WebSocket connections
+- Implemented proper password verification flow
+- Secure token-based mobile authentication
+
+### Documentation
+- Comprehensive API documentation for mobile developers
+- Complete deployment guide for Ubuntu/Windows
+- Mobile app build instructions for Android/iOS
+- Docker deployment configuration
+- Production security checklist
+
+## External Dependencies
+
+### Core Services
+- **btcpuzzle.info API** - External puzzle data and pool statistics provider
+- **PostgreSQL 14+** - Primary database for user data and worker tracking
+- **NVIDIA CUDA Toolkit 11.8+** - GPU acceleration for BitCrack workers
+- **OpenCL** - Alternative GPU support for AMD cards (VanitySearch)
+
+### Backend Dependencies
+- **FastAPI** - Asynchronous web framework for REST API
+- **uvicorn** - ASGI server for FastAPI deployment
+- **psycopg2** - PostgreSQL database adapter
+- **PyJWT** - JWT token generation and validation
+- **passlib** - Password hashing with bcrypt
+- **python-multipart** - File upload support
+- **websockets** - WebSocket protocol implementation
+
+### Frontend Dependencies
+- **Streamlit** - Dashboard framework
+- **Plotly** - Interactive charting and visualization
+- **Pandas** - Data manipulation and processing
+- **NumPy** - Numerical computations
+
+### Mobile Dependencies
+- **React Native** - Cross-platform mobile framework
+- **AsyncStorage** - Mobile local storage
+- **Axios** - HTTP client for API requests
+
+### Infrastructure
+- **Nginx** - Reverse proxy for production deployment
+- **CUDA Toolkit** - NVIDIA GPU computing platform
+- **BitCrack binary** - Compiled GPU mining tool
+- **VanitySearch binary** - Compiled vanity address generator
+
+### Development Tools
+- **Python 3.11+** - Primary development language
+- **Node.js** - For React Native mobile development
+- **TypeScript** - Type-safe mobile development (optional)
+
+### Deployment Services
+- Ubuntu 20.04+ or Windows Server 2019+ hosting
+- SSL/TLS certificates for HTTPS
+- Domain name and DNS configuration
+- Cloud GPU instances (optional)

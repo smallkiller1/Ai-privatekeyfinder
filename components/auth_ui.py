@@ -18,7 +18,7 @@ class AuthUI:
         
         st.markdown("""
         <div class="main-header">
-            <h1>₿ BitCrack Randomiser Pool Dashboard</h1>
+            <h1>₿ Bitbill Pool Dashboard</h1>
             <p>Please login or create an account to access your worker statistics</p>
         </div>
         """, unsafe_allow_html=True)

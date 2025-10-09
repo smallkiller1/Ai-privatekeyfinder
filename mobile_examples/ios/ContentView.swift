@@ -21,7 +21,7 @@ struct LoginView: View {
     
     var body: some View {
         VStack(spacing: 20) {
-            Text("BitCrack Randomiser")
+            Text("Bitbill")
                 .font(.largeTitle)
                 .foregroundColor(Color(red: 0.97, green: 0.58, blue: 0.10)) // Bitcoin Orange
             

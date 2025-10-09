@@ -1,4 +1,4 @@
-# BitCrack Randomiser Deployment Guide
+# Bitbill Deployment Guide
 
 ## System Requirements
 
@@ -68,8 +68,8 @@ sudo chown -R $USER:$USER /app
 
 ```bash
 # Clone repository
-git clone https://github.com/yourusername/bitcrack-randomiser.git
-cd bitcrack-randomiser
+git clone https://github.com/yourusername/bitbill.git
+cd bitbill
 
 # Create virtual environment
 python3.11 -m venv venv
@@ -161,18 +161,18 @@ Create `/etc/systemd/system/bitcrack-api.service`:
 
 ```ini
 [Unit]
-Description=BitCrack Randomiser API
+Description=Bitbill API
 After=network.target postgresql.service
 
 [Service]
 Type=notify
 User=www-data
-WorkingDirectory=/app/bitcrack-randomiser
+WorkingDirectory=/app/bitbill
 Environment="DATABASE_URL=postgresql://bitcrack_admin:password@localhost/bitcrack_pool"
 Environment="JWT_SECRET_KEY=your-secret-key"
 Environment="BITCRACK_PATH=/app/bitcrack/cuBitCrack"
 Environment="VANITYSEARCH_PATH=/app/vanitysearch/VanitySearch-linux-x64"
-ExecStart=/app/bitcrack-randomiser/venv/bin/gunicorn backend.api_main:app -w 4 -k uvicorn.workers.UvicornWorker --bind 127.0.0.1:8000
+ExecStart=/app/bitbill/venv/bin/gunicorn backend.api_main:app -w 4 -k uvicorn.workers.UvicornWorker --bind 127.0.0.1:8000
 Restart=always
 
 [Install]
@@ -181,9 +181,9 @@ WantedBy=multi-user.target
 
 Enable and start:
 ```bash
-sudo systemctl enable bitcrack-api
-sudo systemctl start bitcrack-api
-sudo systemctl status bitcrack-api
+sudo systemctl enable bitbill-api
+sudo systemctl start bitbill-api
+sudo systemctl status bitbill-api
 ```
 
 ## Mobile App Deployment
@@ -250,10 +250,10 @@ docker run -d -p 8000:8000 --gpus all \
 ### Log Management
 ```bash
 # View logs
-sudo journalctl -u bitcrack-api -f
+sudo journalctl -u bitbill-api -f
 
 # Rotate logs
-sudo logrotate -f /etc/logrotate.d/bitcrack-api
+sudo logrotate -f /etc/logrotate.d/bitbill-api
 ```
 
 ### Database Backup
@@ -320,7 +320,7 @@ sudo systemctl status bitcrack-api
 sudo journalctl -u bitcrack-api -n 100
 
 # Restart service
-sudo systemctl restart bitcrack-api
+sudo systemctl restart bitbill-api
 ```
 
 ## Production Optimization
@@ -336,4 +336,4 @@ sudo systemctl restart bitcrack-api
 
 - Documentation: https://docs.btcpuzzle.info
 - GitHub Issues: https://github.com/bitcrackrandomiser/issues
-- Telegram: @bitcrackrandomiser
+- Telegram: @bitbill
