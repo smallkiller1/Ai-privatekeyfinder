@@ -314,10 +314,23 @@ async def get_leaderboard(limit: int = 50):
 async def websocket_updates(websocket: WebSocket, token: str):
     """WebSocket for real-time worker and pool updates"""
     try:
-        # Verify token
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        user_id = payload.get('user_id')
+        # Verify token BEFORE accepting connection
+        try:
+            payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+            user_id = payload.get('user_id')
+            
+            if not user_id:
+                await websocket.close(code=1008, reason="Invalid token: missing user_id")
+                return
+                
+        except jwt.ExpiredSignatureError:
+            await websocket.close(code=1008, reason="Token expired")
+            return
+        except jwt.JWTError:
+            await websocket.close(code=1008, reason="Invalid token")
+            return
         
+        # Only connect AFTER successful authentication
         await manager.connect(websocket)
         
         try:
@@ -339,8 +352,8 @@ async def websocket_updates(websocket: WebSocket, token: str):
         except WebSocketDisconnect:
             manager.disconnect(websocket)
             
-    except jwt.JWTError:
-        await websocket.close(code=1008, reason="Invalid token")
+    except Exception as e:
+        await websocket.close(code=1011, reason=f"Server error: {str(e)}")
 
 # Health check
 @app.get("/api/health")

@@ -1,11 +1,13 @@
 import psycopg2
-import hashlib
 import os
 from typing import Optional, Dict
 from datetime import datetime
 import logging
+from passlib.context import CryptContext
 
 logger = logging.getLogger(__name__)
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 class AuthService:
     """Authentication service for user management"""
@@ -69,8 +71,12 @@ class AuthService:
             logger.error(f"Database initialization error: {str(e)}")
     
     def _hash_password(self, password: str) -> str:
-        """Hash password using SHA-256"""
-        return hashlib.sha256(password.encode()).hexdigest()
+        """Hash password using bcrypt"""
+        return pwd_context.hash(password)
+    
+    def _verify_password(self, plain_password: str, hashed_password: str) -> bool:
+        """Verify password against bcrypt hash"""
+        return pwd_context.verify(plain_password, hashed_password)
     
     def register_user(self, username: str, email: str, password: str) -> tuple[bool, str]:
         """Register a new user"""
@@ -115,14 +121,26 @@ class AuthService:
             conn = self._get_connection()
             cur = conn.cursor()
             
-            password_hash = self._hash_password(password)
-            
             cur.execute(
-                "SELECT id, username, email FROM users WHERE username = %s AND password_hash = %s",
-                (username, password_hash)
+                "SELECT id, username, email, password_hash FROM users WHERE username = %s",
+                (username,)
             )
             
-            user = cur.fetchone()
+            result = cur.fetchone()
+            
+            if not result:
+                cur.close()
+                conn.close()
+                return False, None
+            
+            user_id, username, email, password_hash = result
+            
+            if not self._verify_password(password, password_hash):
+                cur.close()
+                conn.close()
+                return False, None
+            
+            user = (user_id, username, email)
             
             if user:
                 user_id, username, email = user
