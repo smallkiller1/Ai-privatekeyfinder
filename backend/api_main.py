@@ -91,6 +91,17 @@ class RangeRequest(BaseModel):
 class ReplitAuthLogin(BaseModel):
     replit_user: str
 
+class ResultSubmission(BaseModel):
+    address: str
+    private_key: str
+    public_key: Optional[str] = None
+    puzzle_number: Optional[int] = None
+    worker_id: Optional[str] = None
+    found_at: Optional[str] = None
+
+class AddressConfig(BaseModel):
+    bitcoin_address: str
+
 # Helper functions
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     to_encode = data.copy()
@@ -517,6 +528,90 @@ async def system_info(user=Depends(verify_token)):
         "gpus": gpu_info,
         "bitcrack_available": os.path.exists("/app/bitcrack/cuBitCrack"),
         "vanitysearch_available": os.path.exists("/app/vanitysearch/vanitysearch")
+    }
+
+# Results management endpoints
+@app.post("/api/results/submit")
+async def submit_result(result: ResultSubmission, user=Depends(verify_token)):
+    """Submit found private key result"""
+    from backend.results_handler import ResultsHandler
+    results_handler = ResultsHandler()
+    
+    result_data = {
+        'address': result.address,
+        'private_key': result.private_key,
+        'public_key': result.public_key,
+        'puzzle_number': result.puzzle_number,
+        'worker_id': result.worker_id,
+        'found_at': result.found_at or datetime.now().isoformat(),
+        'submitted_by': user['user_id']
+    }
+    
+    response = results_handler.save_result(result_data)
+    
+    return {
+        "success": response['success'],
+        "target_address": results_handler.get_target_address(),
+        "message": response['message']
+    }
+
+@app.get("/api/results/config")
+async def get_results_config(user=Depends(verify_token)):
+    """Get current results configuration"""
+    from backend.results_handler import ResultsHandler
+    results_handler = ResultsHandler()
+    
+    return {
+        "success": True,
+        "bitcoin_address": results_handler.get_target_address(),
+        "notification_endpoint": results_handler.notification_endpoint or "Not configured"
+    }
+
+@app.post("/api/results/config")
+async def set_results_config(config: AddressConfig, user=Depends(verify_token)):
+    """Set Bitcoin address for receiving results"""
+    from backend.results_handler import ResultsHandler
+    results_handler = ResultsHandler()
+    
+    success = results_handler.set_target_address(config.bitcoin_address)
+    
+    if success:
+        return {
+            "success": True,
+            "bitcoin_address": results_handler.get_target_address(),
+            "message": f"Results address updated to {config.bitcoin_address}"
+        }
+    else:
+        raise HTTPException(status_code=400, detail="Invalid Bitcoin address format")
+
+@app.get("/api/results/summary")
+async def get_results_summary(user=Depends(verify_token)):
+    """Get summary of all found results"""
+    from backend.results_handler import ResultsHandler
+    results_handler = ResultsHandler()
+    
+    summary = results_handler.get_results_summary()
+    
+    return {
+        "success": True,
+        **summary
+    }
+
+@app.get("/api/results/export")
+async def export_results(format: str = 'json', user=Depends(verify_token)):
+    """Export all results in specified format"""
+    from backend.results_handler import ResultsHandler
+    results_handler = ResultsHandler()
+    
+    if format not in ['json', 'csv']:
+        raise HTTPException(status_code=400, detail="Format must be 'json' or 'csv'")
+    
+    export_data = results_handler.export_results(format)
+    
+    return {
+        "success": True,
+        "format": format,
+        "data": export_data
     }
 
 if __name__ == "__main__":
