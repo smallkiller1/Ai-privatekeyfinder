@@ -14,19 +14,49 @@ class ResultsHandler:
     """Handle found Bitcoin private keys and puzzle solutions"""
     
     def __init__(self):
-        # Configure target Bitcoin address for results
-        self.target_address = os.getenv("RESULTS_BITCOIN_ADDRESS", "17KY53Zb7QU3RePErsXSRHG1y5rZb9Rsfw")
         self.results_file = "/tmp/bitbill_results.json"
+        self.config_file = "/tmp/bitbill_config.json"
         self.notification_endpoint = os.getenv("RESULTS_NOTIFICATION_URL", None)
         
-        # Initialize results storage
+        # Initialize storage and load configuration
         self._init_results_storage()
+        self._load_config()
+        
+        # Set target address from config or environment
+        if not hasattr(self, 'target_address') or not self.target_address:
+            self.target_address = os.getenv("RESULTS_BITCOIN_ADDRESS", "17KY53Zb7QU3RePErsXSRHG1y5rZb9Rsfw")
+            self._save_config()  # Save initial config
     
     def _init_results_storage(self):
         """Initialize results storage file"""
         if not os.path.exists(self.results_file):
             with open(self.results_file, 'w') as f:
                 json.dump([], f)
+    
+    def _load_config(self):
+        """Load configuration from file"""
+        try:
+            if os.path.exists(self.config_file):
+                with open(self.config_file, 'r') as f:
+                    config = json.load(f)
+                    self.target_address = config.get('target_address', '')
+                    logger.info(f"Loaded configuration: target_address={self.target_address}")
+        except Exception as e:
+            logger.error(f"Error loading config: {str(e)}")
+            self.target_address = ''
+    
+    def _save_config(self):
+        """Save configuration to file"""
+        try:
+            config = {
+                'target_address': self.target_address,
+                'updated_at': datetime.now().isoformat()
+            }
+            with open(self.config_file, 'w') as f:
+                json.dump(config, f, indent=2)
+            logger.info(f"Configuration saved: target_address={self.target_address}")
+        except Exception as e:
+            logger.error(f"Error saving config: {str(e)}")
     
     def get_target_address(self) -> str:
         """Get configured target Bitcoin address for results"""
@@ -41,7 +71,8 @@ class ResultsHandler:
                 return False
             
             self.target_address = address
-            logger.info(f"Target address updated to: {address}")
+            self._save_config()  # Persist to disk
+            logger.info(f"Target address updated and saved to: {address}")
             return True
         except Exception as e:
             logger.error(f"Error setting target address: {str(e)}")
