@@ -120,6 +120,7 @@ Preferred communication style: Simple, everyday language.
 - CORS configured for production deployment
 - SQL injection protection through parameterized queries
 - All authentication endpoints use secure bcrypt hashing
+- Replit Auth uses auto-generated secure passwords for environment-based authentication
 
 ### GPU Worker Architecture
 

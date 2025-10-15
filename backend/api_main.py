@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Depends, WebSocket, WebSocketDisconnect, BackgroundTasks
+from fastapi import FastAPI, HTTPException, Depends, WebSocket, WebSocketDisconnect, BackgroundTasks, Header
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -80,6 +80,9 @@ class RangeRequest(BaseModel):
     puzzle_number: int
     custom_range: Optional[str] = None
 
+class ReplitAuthLogin(BaseModel):
+    replit_user: str
+
 # Helper functions
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     to_encode = data.copy()
@@ -133,6 +136,11 @@ async def login(user: UserLogin):
         }
     else:
         raise HTTPException(status_code=401, detail="Invalid credentials")
+
+# Replit Auth endpoint DISABLED for security reasons
+# Environment variables are server-side and would authenticate all visitors as owner
+# This would be an authentication bypass vulnerability
+# Use standard login/register endpoints instead
 
 # Worker management endpoints
 @app.post("/api/workers/create")

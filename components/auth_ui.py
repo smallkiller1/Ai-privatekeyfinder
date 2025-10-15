@@ -1,17 +1,38 @@
 import streamlit as st
 from services.auth_service import AuthService
+from services.replit_auth import ReplitAuth
 
 class AuthUI:
     """Authentication UI components"""
     
     def __init__(self):
         self.auth_service = AuthService()
+        self.replit_auth = ReplitAuth(self.auth_service)
         
         # Initialize session state
         if 'authenticated' not in st.session_state:
             st.session_state.authenticated = False
         if 'user_data' not in st.session_state:
             st.session_state.user_data = None
+        if 'replit_auth_checked' not in st.session_state:
+            st.session_state.replit_auth_checked = False
+        
+        # Auto-login with Replit Auth if available
+        self._check_replit_auto_login()
+    
+    def _check_replit_auto_login(self):
+        """
+        Replit auto-login DISABLED for security reasons.
+        
+        Environment variables (REPLIT_USER, REPL_ID) are server-side and identical
+        for all visitors, which would log everyone in as the owner. This is an
+        authentication bypass vulnerability.
+        
+        Replit Auth requires cryptographically signed tokens per-request to verify
+        individual user identity, which is not available in this implementation.
+        """
+        st.session_state.replit_auth_checked = True
+        return
     
     def show_login_page(self):
         """Display login/signup page"""
@@ -119,6 +140,8 @@ class AuthUI:
             if st.sidebar.button("🚪 Logout", type="primary"):
                 st.session_state.authenticated = False
                 st.session_state.user_data = None
+                st.session_state.replit_auth_checked = False
+                st.session_state.manually_logged_out = True  # Prevent auto-login loop
                 st.rerun()
     
     def show_worker_management(self, available_workers):
