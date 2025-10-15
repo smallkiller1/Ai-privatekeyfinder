@@ -115,12 +115,19 @@ Preferred communication style: Simple, everyday language.
 **Security Considerations:**
 - Password hashing via passlib with bcrypt (NOT SHA-256)
 - Password verification using bcrypt.verify()
-- JWT secret key configurable via SESSION_SECRET environment variable
+- **REQUIRED: SESSION_SECRET or JWT_SECRET_KEY environment variable must be set**
+  - Application fails fast if JWT secret is not configured
+  - No insecure default values allowed
+  - Use cryptographically random secret (min 32 characters)
 - WebSocket connections require valid JWT token
 - CORS configured for production deployment
 - SQL injection protection through parameterized queries
 - All authentication endpoints use secure bcrypt hashing
-- Replit Auth uses auto-generated secure passwords for environment-based authentication
+
+**Important Security Notes:**
+- **Replit Auth is DISABLED** - Environment variables (REPLIT_USER, REPL_ID) are server-side and would authenticate all visitors as the owner, causing an authentication bypass vulnerability
+- Manual username/password authentication is the only supported method
+- Never share or commit SESSION_SECRET to version control
 
 ### GPU Worker Architecture
 
