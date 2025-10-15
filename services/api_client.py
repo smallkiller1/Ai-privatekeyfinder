@@ -18,7 +18,7 @@ class BTCPuzzleAPI:
         })
         
         # Get API token from environment if available
-        self.api_token = os.getenv("BTCPUZZLE_API_TOKEN", "")
+        self.api_token = os.getenv("API_USER_TOKEN", "")
         if self.api_token:
             self.session.headers.update({
                 'Authorization': f'Bearer {self.api_token}'
