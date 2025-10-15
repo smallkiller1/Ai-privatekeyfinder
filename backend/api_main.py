@@ -30,7 +30,15 @@ app.add_middleware(
 # Security
 security = HTTPBearer()
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-SECRET_KEY = os.getenv("JWT_SECRET_KEY", "your-secret-key-change-in-production")
+
+# JWT Secret Key - REQUIRED, no insecure defaults
+SECRET_KEY = os.getenv("SESSION_SECRET") or os.getenv("JWT_SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError(
+        "SECURITY ERROR: JWT secret key not configured. "
+        "Set SESSION_SECRET or JWT_SECRET_KEY environment variable."
+    )
+
 ALGORITHM = "HS256"
 
 # WebSocket connection manager
