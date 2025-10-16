@@ -206,6 +206,20 @@ Preferred communication style: Simple, everyday language.
 - 5 new API endpoints for results management (submit, config, summary, export)
 - Optional webhook notifications for found keys
 
+### Real Pool Integration (Oct 16, 2025)
+- Integrated with btcpuzzle.info pool for puzzle 68
+- Real-time pool statistics display
+- Live tracking of:
+  - Target Address: 1MVDYgVaSN6iKKEsbzRUAYFrYJadLYZvvZ
+  - Prize: 7.2 BTC
+  - Active Workers: 3
+  - Progress: 0.909564%
+  - Pool hash rate and efficiency
+- New "Live Pool" dashboard tab
+- RealPoolClient for API integration
+- Automatic fallback to cached data when API unavailable
+- Fixed puzzle address mappings (66, 67, 68, 69, 70)
+
 ### Documentation
 - Comprehensive API documentation for mobile developers
 - Complete deployment guide for Ubuntu/Windows

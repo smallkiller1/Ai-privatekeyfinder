@@ -185,31 +185,36 @@ def display_dashboard(api_client, data_processor, realtime_service, dashboard, c
         dashboard.display_overview_metrics(processed_stats)
         
         # Main content in tabs
-        tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs(["📊 Pool Overview", "👥 All Workers", "🔧 My Workers", "🎯 Puzzles", "📈 Analytics", "🏆 Leaderboard", "🔍 Vanity Search", "☁️ Cloud Search"])
+        tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs(["🌐 Live Pool", "📊 Pool Overview", "👥 All Workers", "🔧 My Workers", "🎯 Puzzles", "📈 Analytics", "🏆 Leaderboard", "🔍 Vanity Search", "☁️ Cloud Search"])
         
         with tab1:
-            display_pool_overview(chart_renderer, processed_stats, range_history)
+            from components.real_pool_dashboard import RealPoolDashboard
+            real_pool = RealPoolDashboard()
+            real_pool.render()
         
         with tab2:
-            display_worker_monitoring(table_renderer, chart_renderer, processed_workers)
+            display_pool_overview(chart_renderer, processed_stats, range_history)
         
         with tab3:
-            display_my_workers(worker_data)
+            display_worker_monitoring(table_renderer, chart_renderer, processed_workers)
         
         with tab4:
-            display_puzzle_information(dashboard, processed_puzzles)
+            display_my_workers(worker_data)
         
         with tab5:
-            display_analytics(chart_renderer, data_processor, realtime_service, range_history, worker_data)
+            display_puzzle_information(dashboard, processed_puzzles)
         
         with tab6:
-            display_leaderboard(table_renderer, leaderboard_data)
+            display_analytics(chart_renderer, data_processor, realtime_service, range_history, worker_data)
         
         with tab7:
+            display_leaderboard(table_renderer, leaderboard_data)
+        
+        with tab8:
             vanity_search_ui = VanitySearchUI()
             vanity_search_ui.render()
         
-        with tab8:
+        with tab9:
             cloud_search_ui = CloudSearchUI()
             cloud_search_ui.render()
         

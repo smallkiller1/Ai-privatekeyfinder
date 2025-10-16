@@ -312,16 +312,16 @@ async def submit_range(range_id: str, proof_keys: List[str], user=Depends(verify
 
 # Statistics endpoints
 @app.get("/api/stats/pool")
-async def get_pool_stats():
-    """Get overall pool statistics"""
-    from services.api_client import BTCPuzzleAPI
-    api_client = BTCPuzzleAPI()
+async def get_pool_stats(puzzle_number: int = 68):
+    """Get real pool statistics from btcpuzzle.info"""
+    from backend.real_pool_client import RealPoolClient
+    pool_client = RealPoolClient()
     
-    stats = api_client.get_pool_statistics()
+    pool_stats = pool_client.get_pool_stats(puzzle_number)
     
     return {
         "success": True,
-        "stats": stats
+        "stats": pool_stats
     }
 
 @app.get("/api/stats/user")

@@ -94,8 +94,9 @@ class PoolManager:
         """Get target address for puzzle"""
         puzzles = {
             66: "13zb1hQbWVsc2S7ZTZnP2G4undNNpdh5so",
-            68: "13zb1hQbWVsc2S7ZTZnP2G4undNNpdh5so",
-            69: "1BY8GQbnueYofwSuFAT3USAhGjPrkxDdW9",
-            72: "1MVDYgVaSN6iKKEsbzRUAYFrYJadLYZvvZ"
+            67: "1BY8GQbnueYofwSuFAT3USAhGjPrkxDdW9",
+            68: "1MVDYgVaSN6iKKEsbzRUAYFrYJadLYZvvZ",
+            69: "19vkiEajfhuZ8bs8Zu2jgmC6oqZbWqhxhG",
+            70: "19YZECXj3SxEZMoUeJ1yiPsw8xANe7M7QR"
         }
         return puzzles.get(puzzle_number, "Unknown")
