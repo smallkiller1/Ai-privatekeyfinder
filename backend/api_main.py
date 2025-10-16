@@ -102,6 +102,21 @@ class ResultSubmission(BaseModel):
 class AddressConfig(BaseModel):
     bitcoin_address: str
 
+class SSHWorkerConfig(BaseModel):
+    name: str
+    host: str
+    user: str
+    port: int = 22
+    ssh_key_path: str = "~/.ssh/bitbill_rsa"
+    gpu_type: Optional[str] = None
+    cuda_enabled: bool = True
+
+class RemoteMiningConfig(BaseModel):
+    worker_name: str
+    puzzle_number: int
+    start_range: str
+    end_range: str
+
 # Helper functions
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     to_encode = data.copy()
@@ -490,6 +505,103 @@ async def websocket_updates(websocket: WebSocket, token: str):
             
     except Exception as e:
         await websocket.close(code=1011, reason=f"Server error: {str(e)}")
+
+# SSH Remote Worker Management (AES-128-CBC)
+@app.post("/api/ssh/workers/add")
+async def add_ssh_worker(worker: SSHWorkerConfig, user=Depends(verify_token)):
+    """Add remote GPU worker via SSH with AES-128-CBC encryption"""
+    from backend.ssh_worker import SSHWorkerManager
+    ssh_manager = SSHWorkerManager()
+    
+    result = ssh_manager.add_remote_worker(worker.dict())
+    
+    if result['success']:
+        return {
+            "success": True,
+            "message": f"Remote worker {worker.name} added successfully",
+            "worker": result['worker']
+        }
+    else:
+        raise HTTPException(status_code=400, detail=result['error'])
+
+@app.post("/api/ssh/workers/{worker_name}/connect")
+async def test_ssh_connection(worker_name: str, user=Depends(verify_token)):
+    """Test SSH connection to remote worker"""
+    from backend.ssh_worker import SSHWorkerManager
+    ssh_manager = SSHWorkerManager()
+    
+    result = ssh_manager.connect_worker(worker_name)
+    
+    if result['success']:
+        return {
+            "success": True,
+            "message": f"Connected to {worker_name}",
+            "output": result['output']
+        }
+    else:
+        raise HTTPException(status_code=500, detail=result['error'])
+
+@app.post("/api/ssh/workers/start-mining")
+async def start_remote_mining(config: RemoteMiningConfig, user=Depends(verify_token)):
+    """Start BitCrack mining on remote worker via SSH"""
+    from backend.ssh_worker import SSHWorkerManager
+    ssh_manager = SSHWorkerManager()
+    
+    result = ssh_manager.start_remote_mining(
+        config.worker_name,
+        config.puzzle_number,
+        config.start_range,
+        config.end_range
+    )
+    
+    if result['success']:
+        return {
+            "success": True,
+            "message": f"Mining started on {config.worker_name}",
+            "output": result['output']
+        }
+    else:
+        raise HTTPException(status_code=500, detail=result['error'])
+
+@app.get("/api/ssh/workers/{worker_name}/status")
+async def get_ssh_worker_status(worker_name: str, user=Depends(verify_token)):
+    """Get remote worker status and GPU info"""
+    from backend.ssh_worker import SSHWorkerManager
+    ssh_manager = SSHWorkerManager()
+    
+    result = ssh_manager.get_worker_status(worker_name)
+    
+    if result['success']:
+        return result
+    else:
+        raise HTTPException(status_code=500, detail=result.get('error', 'Unknown error'))
+
+@app.get("/api/ssh/workers/list")
+async def list_ssh_workers(user=Depends(verify_token)):
+    """List all configured SSH remote workers"""
+    from backend.ssh_worker import SSHWorkerManager
+    ssh_manager = SSHWorkerManager()
+    
+    workers = ssh_manager.list_workers()
+    
+    return {
+        "success": True,
+        "workers": workers,
+        "count": len(workers)
+    }
+
+@app.delete("/api/ssh/workers/{worker_name}")
+async def remove_ssh_worker(worker_name: str, user=Depends(verify_token)):
+    """Remove SSH remote worker"""
+    from backend.ssh_worker import SSHWorkerManager
+    ssh_manager = SSHWorkerManager()
+    
+    result = ssh_manager.remove_worker(worker_name)
+    
+    if result['success']:
+        return result
+    else:
+        raise HTTPException(status_code=500, detail=result['error'])
 
 # Health check
 @app.get("/api/health")

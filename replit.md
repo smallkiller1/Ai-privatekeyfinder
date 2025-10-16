@@ -61,6 +61,15 @@ Preferred communication style: Simple, everyday language.
 - Case-sensitive/insensitive search options
 - Integration with Bitcoin puzzle solving
 
+**SSH Remote Worker Management (backend/ssh_worker.py)**
+- Remote GPU worker connections via SSH with AES-128-CBC encryption
+- Secure communication using custom SSH configuration (.ssh/config)
+- Remote BitCrack and VanitySearch execution
+- GPU status monitoring for remote workers (nvidia-smi)
+- Worker lifecycle: add, connect, start mining, check status, remove
+- Configuration stored in /tmp/ssh_workers.json
+- Support for multiple remote GPU servers with different hardware
+
 ### Data Layer
 
 **PostgreSQL Database**
@@ -175,6 +184,27 @@ Preferred communication style: Simple, everyday language.
 - Added JWT validation for WebSocket connections
 - Implemented proper password verification flow
 - Secure token-based mobile authentication
+
+### SSH Remote Worker Management (Oct 16, 2025)
+- Implemented AES-128-CBC encrypted SSH connections for remote GPU workers
+- Created `.ssh/config` with custom cipher configuration
+- Added 6 new API endpoints for remote worker management:
+  - POST /api/ssh/workers/add - Add remote GPU worker
+  - POST /api/ssh/workers/{name}/connect - Test SSH connection
+  - POST /api/ssh/workers/start-mining - Start remote mining
+  - GET /api/ssh/workers/{name}/status - Get worker GPU status
+  - GET /api/ssh/workers/list - List all SSH workers
+  - DELETE /api/ssh/workers/{name} - Remove worker
+- SSH worker configuration stored in /tmp/ssh_workers.json
+- Support for remote nvidia-smi GPU monitoring
+- Background BitCrack/VanitySearch execution on remote servers
+
+### Bitcoin Results Management
+- Created ResultsHandler system for automatic private key collection
+- Configured with Bitcoin address: 17KY53Zb7QU3RePErsXSRHG1y5rZb9Rsfw
+- Persistent configuration storage in /tmp/bitbill_config.json
+- 5 new API endpoints for results management (submit, config, summary, export)
+- Optional webhook notifications for found keys
 
 ### Documentation
 - Comprehensive API documentation for mobile developers
